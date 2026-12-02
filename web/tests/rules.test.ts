@@ -85,6 +85,13 @@ describe('compileRule', () => {
     });
   });
 
+  it('refuses a repeat interval shorter than the network timer can honour', () => {
+    const everyMinute = parseRuleDraftJson(rentJson.replace('"period":"day"', '"period":"minute"'));
+    const result = compileRule(everyMinute, { recipientAddress: landlordAddress, totalCap: null }, context);
+    expect(result.issues).toContain('interval-too-short');
+    expect(result.terms).toBeNull();
+  });
+
   it('flags an amount per run above the cap', () => {
     const result = compileRule(recurringDraft, { recipientAddress: landlordAddress, totalCap: '100' }, context);
     expect(result.issues).toContain('amount-above-cap');

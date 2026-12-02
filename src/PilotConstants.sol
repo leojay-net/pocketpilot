@@ -3,7 +3,7 @@ pragma solidity ^0.8.29;
 
 uint256 constant BASIS_POINTS_DENOMINATOR = 10_000;
 
-uint64 constant MINIMUM_RECURRING_INTERVAL_SECONDS = 30;
+uint64 constant MINIMUM_RECURRING_INTERVAL_SECONDS = 120;
 uint64 constant MAXIMUM_RULE_DURATION_SECONDS = 730 days;
 uint16 constant MAXIMUM_SPLIT_SHARE_BASIS_POINTS = 5_000;
 uint256 constant MAXIMUM_RULES_PER_WATCHED_ACCOUNT = 8;
@@ -25,7 +25,8 @@ bytes32 constant SKIP_NOTHING_TO_SEND = "NOTHING_TO_SEND";
 
 // Topic 0 of ERC-20 Transfer(address,address,uint256).
 uint256 constant ERC20_TRANSFER_TOPIC_ZERO = 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef;
-// Topic 0 of the Cron10 event the Reactive system emits roughly every ten seconds.
-uint256 constant CRON_TOPIC_ZERO = 0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687;
+// Topic 0 of the Cron100 event, emitted every 100 blocks (about two minutes). Every tick is billed to the
+// reactor whether or not it acts, so a slower tick keeps an idle reactor cheap.
+uint256 constant CRON_TOPIC_ZERO = 0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb542f0fc1503c70;
 // The source address Reactive documents for its Cron events.
 address constant CRON_SOURCE = 0x0000000000000000000000000000000000fffFfF;

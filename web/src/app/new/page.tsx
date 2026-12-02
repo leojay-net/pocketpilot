@@ -29,6 +29,7 @@ const AMOUNT_PATTERN = /^\d{1,12}(\.\d{1,6})?$/;
 const RECENT_PAYMENTS_SHOWN_IN_NOTE = 'last day or so';
 
 const ISSUE_MESSAGES: Record<CompileIssue, string> = {
+  'interval-too-short': 'The network checks timers about every two minutes, so a rule cannot repeat more often than that.',
   'recipient-address-missing': 'Paste the address this rule should pay.',
   'recipient-address-invalid': 'That is not a valid 0x address.',
   'total-cap-missing': 'Set the most this rule may ever move.',
@@ -181,6 +182,8 @@ export default function NewRulePage() {
       <h1 className="page-title">Review your rule</h1>
       <p className="page-lede">This is what the contract will enforce, written from the signed terms.</p>
       <TransactionBanner state={transactions.state} onDismiss={transactions.reset} successMessage="Rule created." />
+
+      {issues.includes('interval-too-short') ? <p className="notice notice--danger" role="alert">{ISSUE_MESSAGES['interval-too-short']}</p> : null}
 
       {draft.recipientAddress === null || draft.totalCap === null || showAddressError || issues.includes('total-cap-missing') || issues.includes('amount-above-cap') ? (
         <section className="card" aria-label="Missing details">
