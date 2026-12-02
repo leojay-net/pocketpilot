@@ -33,3 +33,21 @@ The burn address received exactly 15 PDD.
   and drained an idle reactor in minutes, so the reactor uses Cron100 (about two minutes per tick).
 - `https://sepolia.base.org` limits `eth_getLogs` to 200 blocks. The app reads through endpoints that allow wide
   ranges.
+
+## Verified incoming-payment loop (2026-12-03)
+
+A split rule (20% of anything the deployer receives, sent to `0x000000000000000000000000000000000000bEEF`, cap 50 PDD)
+was created, then 100 PDD was minted to the deployer. The reactor ordered the split with no further transaction.
+
+| Step | Block | Transaction |
+|---|---|---|
+| RuleCreated (rule 2) | 66661347 or earlier | `0xc5603a59d56eba23ad71eb984c1464a5e8e9843ece7524ce7edf91efec2a7e40` |
+| Incoming payment (mint of 100 PDD) | 66661361 (timestamp 1796254141) | `0x1bfbd0deb75be8302ca5eb7cd22ab317263d5dceb6b808e5ee2c3c3f79333ac5` |
+| RuleExecuted, 20 PDD to the savings address | 66661367 (timestamp 1796254142) | `0x3a68a295c27d500934551360c980e6227c2c925e808ef15a50e64aabe0b074d9` |
+
+Block timestamps differ by 1 second. The callback payload carries the incoming payment's transaction hash
+as its trigger, which is what the app shows as the reason for the payment.
+
+The first timer test produced payments roughly 9 minutes apart instead of every 2 minutes, because the reactor
+was short of lREACT while the 0.19 lREACT Cron10 deployment was still draining. Timer latency on the Cron100
+deployment is measured separately in the README.
