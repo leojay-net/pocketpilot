@@ -1,4 +1,4 @@
 {
-  "baseSepolia": { "chainId": 84532, "vault": "0xD9c0990Ed26B146eDd7C47E7f64eE1d6C62e188d", "token": "0x179A6148adFc424678824ec87b4bb5CBC5E7f47C", "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585" },
-  "lasna": { "chainId": 5318007, "reactor": "0x179A6148adFc424678824ec87b4bb5CBC5E7f47C" }
+  "baseSepolia": { "chainId": 84532, "vault": "0x03EfD29b5f348dd71130acA38DAffB9AA935fEc5", "token": "0x85e82b2bCBA70E3ff6333197F19451201C4f74DA", "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585", "vaultDeployBlock": 66657329 },
+  "lasna": { "chainId": 5318007, "reactor": "0xD9c0990Ed26B146eDd7C47E7f64eE1d6C62e188d" }
 }

@@ -28,6 +28,7 @@ deploy() {
   output=$(forge create "$contract_path" --broadcast --rpc-url "$rpc_url" \
     --private-key "$EVM_DEPLOYER_PRIVATE_KEY" "$@")
   echo "$output" >&2
+  last_deploy_hash=$(echo "$output" | awk '/Transaction hash:/ {print $NF}')
   echo "$output" | grep -q "Deployed to: $expected_address" \
     || { echo "$contract_path deployed to an unexpected address, expected $expected_address" >&2; exit 1; }
 }
@@ -44,6 +45,7 @@ deploy src/PilotDemoToken.sol:PilotDemoToken "$BASE_SEPOLIA_RPC_URL" "$token_add
 deploy src/PilotVault.sol:PilotVault "$BASE_SEPOLIA_RPC_URL" "$vault_address" \
   --value "$VAULT_CALLBACK_FUNDING" \
   --constructor-args "$BASE_SEPOLIA_CALLBACK_PROXY" "$reactor_address" "[$token_address]"
+vault_deploy_hash="$last_deploy_hash"
 
 deploy src/PilotReactor.sol:PilotReactor "$LASNA_RPC_URL" "$reactor_address" \
   --value "$REACTOR_FUNDING" \
@@ -56,4 +58,13 @@ cat > deployments/addresses.json <<JSON
   "lasna": { "chainId": $LASNA_CHAIN_ID, "reactor": "$reactor_address" }
 }
 JSON
-echo "wrote deployments/addresses.json"
+cat > web/src/lib/deployments.json <<JSON
+{
+  "deployed": true,
+  "vault": "$vault_address",
+  "token": "$token_address",
+  "reactor": "$reactor_address",
+  "vaultDeployBlock": $(cast receipt "$vault_deploy_hash" --rpc-url "$BASE_SEPOLIA_RPC_URL" blockNumber)
+}
+JSON
+echo "wrote deployments/addresses.json and web/src/lib/deployments.json"
