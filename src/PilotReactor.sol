@@ -43,6 +43,8 @@ contract PilotReactor is AbstractReactive {
     mapping(address watchedAccount => uint256[] ruleIds) private rulesByWatchedAccount;
     uint256[] private recurringRuleIds;
     uint256 private scanCursor;
+    uint256 public activeRecurringRuleCount;
+    bool public timerSubscribed;
 
     constructor(uint256 vaultChainId, address vaultAddress, address[] memory supportedTokens) payable {
         VAULT_CHAIN_ID = vaultChainId;
@@ -54,7 +56,6 @@ contract PilotReactor is AbstractReactive {
         for (uint256 tokenIndex = 0; tokenIndex < supportedTokens.length; tokenIndex++) {
             _subscribe(supportedTokens[tokenIndex], ERC20_TRANSFER_TOPIC_ZERO);
         }
-        SYSTEM.subscribe(block.chainid, CRON_SOURCE, CRON_TOPIC_ZERO, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
     }
 
     function react(LogRecord calldata log) external override onlySystem {
@@ -87,7 +88,7 @@ contract PilotReactor is AbstractReactive {
         } else if (log.topic0 == uint256(IPilotVault.RuleExecuted.selector)) {
             _recordExecution(log);
         } else if (log.topic0 == uint256(IPilotVault.RuleClosed.selector)) {
-            trackedRules[log.topic1].closed = true;
+            _markClosed(log.topic1);
         } else {
             revert UnexpectedLog(log.chainId, log.contractAddress, log.topic0);
         }
@@ -122,11 +123,36 @@ contract PilotReactor is AbstractReactive {
 
         if (kind == IPilotVault.RuleKind.Recurring) {
             recurringRuleIds.push(ruleId);
+            activeRecurringRuleCount++;
+            _startTimer();
         } else {
             uint256[] storage watchedRules = rulesByWatchedAccount[watchedAccount];
             if (watchedRules.length >= MAXIMUM_RULES_PER_WATCHED_ACCOUNT) revert TooManyRulesForAccount(watchedAccount);
             watchedRules.push(ruleId);
         }
+    }
+
+    function _markClosed(uint256 ruleId) private {
+        TrackedRule storage tracked = trackedRules[ruleId];
+        if (!tracked.known || tracked.closed) return;
+        tracked.closed = true;
+        if (tracked.kind == IPilotVault.RuleKind.Recurring) {
+            activeRecurringRuleCount--;
+            if (activeRecurringRuleCount == 0) _stopTimer();
+        }
+    }
+
+    /// @dev Every timer tick is billed to this contract, so the timer runs only while a timer rule exists.
+    function _startTimer() private {
+        if (timerSubscribed) return;
+        timerSubscribed = true;
+        SYSTEM.subscribe(block.chainid, CRON_SOURCE, CRON_TOPIC_ZERO, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
+    }
+
+    function _stopTimer() private {
+        if (!timerSubscribed) return;
+        timerSubscribed = false;
+        SYSTEM.unsubscribe(block.chainid, CRON_SOURCE, CRON_TOPIC_ZERO, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
     }
 
     function _recordExecution(LogRecord calldata log) private {

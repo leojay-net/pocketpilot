@@ -20,10 +20,19 @@ contract MockSystemContract {
     }
 
     RecordedSubscription[] public subscriptions;
+    RecordedSubscription[] public unsubscriptions;
     RecordedCallback[] public callbacks;
 
     function subscribe(uint256 chainId, address source, uint256 topicZero, uint256, uint256, uint256) external {
         subscriptions.push(RecordedSubscription(chainId, source, topicZero));
+    }
+
+    function unsubscribe(uint256 chainId, address source, uint256 topicZero, uint256, uint256, uint256) external {
+        unsubscriptions.push(RecordedSubscription(chainId, source, topicZero));
+    }
+
+    function unsubscriptionCount() external view returns (uint256) {
+        return unsubscriptions.length;
     }
 
     function requestCallbackV_1_0(ISystemContract.CallbackConfiguration_V_1_0 memory configuration) external {

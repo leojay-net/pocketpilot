@@ -176,16 +176,62 @@ contract PilotReactorTest is Test {
         _deliverLogs();
     }
 
-    function test_constructor_subscribesToVaultEventsTokenTransfersAndTheCronTick() public view {
+    function test_constructor_subscribesToVaultEventsAndTokenTransfersButNotToTheTimer() public view {
         assertTrue(_isSubscribed(address(vault), uint256(IPilotVault.RuleCreated.selector)));
         assertTrue(_isSubscribed(address(vault), uint256(IPilotVault.RuleExecuted.selector)));
         assertTrue(_isSubscribed(address(vault), uint256(IPilotVault.RuleClosed.selector)));
         assertTrue(_isSubscribed(address(token), ERC20_TRANSFER_TOPIC_ZERO));
+        assertFalse(reactor.timerSubscribed());
+        assertEq(system.subscriptionCount(), 4);
+    }
 
-        (uint256 cronChainId, address cronSource, uint256 cronTopic) = system.subscriptions(system.subscriptionCount() - 1);
+    function test_timer_startsWithTheFirstTimerRuleAndStaysSubscribedOnlyOnce() public {
+        _createRule(_rentRule(900e18, 300e18));
+        assertTrue(reactor.timerSubscribed());
+        assertEq(system.subscriptionCount(), 5);
+        (uint256 cronChainId, address cronSource, uint256 cronTopic) = system.subscriptions(4);
         assertEq(cronChainId, block.chainid);
         assertEq(cronSource, CRON_SOURCE);
         assertEq(cronTopic, CRON_TOPIC_ZERO);
+
+        _createRule(_rentRule(900e18, 300e18));
+        assertEq(system.subscriptionCount(), 5);
+        assertEq(reactor.activeRecurringRuleCount(), 2);
+    }
+
+    function test_timer_stopsWhenTheLastTimerRuleCloses() public {
+        uint256 firstRuleId = _createRule(_rentRule(900e18, 300e18));
+        uint256 secondRuleId = _createRule(_rentRule(900e18, 300e18));
+
+        vm.prank(owner);
+        vault.cancelRule(firstRuleId);
+        _deliverLogs();
+        assertTrue(reactor.timerSubscribed());
+        assertEq(system.unsubscriptionCount(), 0);
+
+        vm.prank(owner);
+        vault.cancelRule(secondRuleId);
+        _deliverLogs();
+        assertFalse(reactor.timerSubscribed());
+        assertEq(system.unsubscriptionCount(), 1);
+    }
+
+    function test_timer_neverStartsForIncomingPaymentRules() public {
+        _createRule(_savingsRule(2_000, 1_000e18));
+        assertFalse(reactor.timerSubscribed());
+        assertEq(system.subscriptionCount(), 4);
+    }
+
+    function test_timer_aClosedRuleReportedTwiceDoesNotUnderflowTheCount() public {
+        uint256 ruleId = _createRule(_rentRule(900e18, 300e18));
+        vm.prank(owner);
+        vault.cancelRule(ruleId);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        IReactive.LogRecord memory closedRecord = _toLogRecord(logs[logs.length - 1], 0);
+        _react(closedRecord);
+        _react(closedRecord);
+        assertEq(reactor.activeRecurringRuleCount(), 0);
+        assertEq(system.unsubscriptionCount(), 1);
     }
 
     function test_react_rejectsCallersOtherThanTheSystemContract() public {
