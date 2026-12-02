@@ -48,6 +48,16 @@ was created, then 100 PDD was minted to the deployer. The reactor ordered the sp
 Block timestamps differ by 1 second. The callback payload carries the incoming payment's transaction hash
 as its trigger, which is what the app shows as the reason for the payment.
 
-The first timer test produced payments roughly 9 minutes apart instead of every 2 minutes, because the reactor
-was short of lREACT while the 0.19 lREACT Cron10 deployment was still draining. Timer latency on the Cron100
-deployment is measured separately in the README.
+## Timer accuracy (measured from block timestamps)
+
+Scheduled times came from the rule (first run plus a multiple of 120 s); executed times are the block timestamps of the
+three `RuleExecuted` transactions above.
+
+| Run | Scheduled (UTC, 2026-12-03) | Executed | Late by |
+|---|---|---|---|
+| 1 | 00:18:06 | 00:19:15 | 69 s |
+| 2 | 00:20:06 | 00:21:04 | 58 s |
+| 3 | 00:22:06 | 00:22:56 | 50 s |
+
+Timer rules can therefore be late by up to about one timer period (roughly two minutes), because the Cron100 event
+fires about every 100 blocks of the Reactive network. Incoming-payment rules do not wait for a timer and reacted in 1 second.
