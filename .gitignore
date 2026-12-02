@@ -7,3 +7,6 @@ node_modules/
 .env.local
 .next/
 web/.next/
+web/test-results/
+web/playwright-report/
+web/tsconfig.tsbuildinfo
