@@ -6,6 +6,8 @@
 
 Say what your money should do, in a sentence. Pocketpilot turns it into a rule, shows you exactly what that rule can do, and Reactive Network keeps it running with no server and no bot. The money sits in a vault you control, every rule has a hard cap and an end date, and one button pauses everything.
 
+Live app: https://pocketpilot-kappa.vercel.app (open it on a phone, then use the demo wallet or an injected wallet on Base Sepolia).
+
 Built for the Reactive Omni buildathon, track "Set It and Forget It".
 
 ## What it does
@@ -65,6 +67,8 @@ The browser test exercises the live deployment: it creates a demo wallet, funds 
 ```sh
 cd web && pnpm e2e
 ```
+
+To run the same test against the deployed app, set `E2E_BASE_URL=https://pocketpilot-kappa.vercel.app`; this passed in 26 seconds on 2026-12-03.
 
 To deploy your own copy: fund the deployer with Base Sepolia ETH and Lasna lREACT, then run `tools/deploy.sh`. It precomputes the vault and reactor addresses so each contract trusts the other, and checks every deployment against its prediction.
 
