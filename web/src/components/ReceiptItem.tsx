@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { BASE_SEPOLIA_EXPLORER_URL } from '@/lib/constants';
 import type { ActivityEntry, OnChainRuleKind } from '@/lib/chain';
 import { formatDateTime, formatTokenAmountWithSymbol, shortenAddress } from '@/lib/format';
@@ -26,7 +27,7 @@ interface ReceiptItemProps {
 
 function triggerText(entry: ActivityEntry, ruleKind: OnChainRuleKind | null): string | null {
   if (!entry.trigger) return null;
-  if (ruleKind === 'split') return `Triggered by your incoming payment ${shortenAddress(entry.trigger)}.`;
+  if (ruleKind === 'split') return 'Triggered by a payment you received.';
   const scheduledSeconds = Number(BigInt(entry.trigger));
   return `Scheduled run for ${formatDateTime(scheduledSeconds)}.`;
 }
@@ -36,14 +37,18 @@ export function ReceiptItem({ entry, ruleKind }: ReceiptItemProps) {
   const transactionUrl = `${BASE_SEPOLIA_EXPLORER_URL}/tx/${entry.transactionHash}`;
   const incomingUrl = entry.trigger && ruleKind === 'split' ? `${BASE_SEPOLIA_EXPLORER_URL}/tx/${entry.trigger}` : null;
 
-  let title: string;
+  let title: ReactNode;
   let detail: string | null = null;
   let iconClass = 'receipt__icon';
   let icon = <CheckIcon size={18} />;
 
   switch (entry.kind) {
     case 'executed':
-      title = `${ruleLabel} paid ${shortenAddress(entry.recipient ?? '0x')}`;
+      title = (
+        <>
+          {ruleLabel} paid <span className="mono nowrap">{shortenAddress(entry.recipient ?? '0x')}</span>
+        </>
+      );
       detail = triggerText(entry, ruleKind);
       break;
     case 'skipped':

@@ -203,7 +203,8 @@ a { color: var(--color-primary-strong); }
 .receipt__icon--muted { background: var(--color-neutral-100); color: var(--color-neutral-700); }
 .receipt__icon--danger { background: var(--color-danger-soft); color: var(--color-danger); }
 .receipt__title { font-weight: 600; }
-.receipt__detail { font-size: var(--text-sm); color: var(--color-neutral-700); word-break: break-all; }
+.receipt__detail { font-size: var(--text-sm); color: var(--color-neutral-700); overflow-wrap: anywhere; }
+.nowrap { white-space: nowrap; }
 .receipt__amount { font-family: var(--font-display); font-weight: 600; text-align: right; }
 
 .tab-bar {

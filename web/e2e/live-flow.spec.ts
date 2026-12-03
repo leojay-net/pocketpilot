@@ -58,8 +58,8 @@ test('a person writes a rule in plain English and an incoming payment triggers i
   await publicClient.waitForTransactionReceipt({ hash: incomingHash });
 
   await page.getByRole('link', { name: 'See activity' }).click();
-  await expect(page.getByText(/paid 0x0000/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText(/paid\s+0x0000/)).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(`${EXPECTED_SPLIT_TOKENS} PDD`)).toBeVisible();
-  await expect(page.getByText(/Triggered by your incoming payment/)).toBeVisible();
+  await expect(page.getByText(/Triggered by a payment you received/)).toBeVisible();
   await page.screenshot({ path: 'test-results/activity.png' });
 });
