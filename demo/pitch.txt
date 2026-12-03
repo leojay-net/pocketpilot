@@ -1,0 +1,19 @@
+Some money moves on a schedule. Rent, a subscription, a share of every payment into savings. Today you either do it by hand and sometimes forget, or you hand a bot your keys.
+
+A smart contract cannot wake itself up. Something has to watch the chain and press the button, and that means a server somebody runs and a key somebody holds.
+
+Pocketpilot gives that job to Reactive Network. You say what your money should do, in a sentence. A language model writes the rule. The vault enforces a cap and an end date. And a reactive contract watches the chain and orders every payment. No server, no bot, no keys handed over.
+
+Here is the live app, on a phone. I open it with a demo wallet on Base Sepolia. The vault is empty, so I add three hundred test dollars. That takes two transactions, an approval and the deposit.
+
+Now I describe a rule. Send twenty percent of whatever I receive to my savings, up to fifty. The model writes it, but the card on screen is built from the contract terms that will be signed, not from the model's words. The dry run replays my real recent payments. I sign.
+
+Now a payment arrives. Watch the panel on the right. The payment lands on Base Sepolia. The reactor on Reactive Lasna sees it and orders the split. About one second later, the vault sends twenty tokens to savings. I touch nothing after signing.
+
+The activity feed shows why it happened: a payment I received. Each line links to the transactions on the explorer, so anyone can check them.
+
+Rules can also run on a timer. This one pays five tokens every two minutes, up to ten, and I ran it earlier so we do not wait. The reactor switched its timer on, ordered each payment, and the rule closed itself at its cap. Both payments are on chain.
+
+And I stay in control. One button pauses every rule. I pause, then send another payment. The reactor still reacts, but the vault refuses to pay, and the feed says why: you had paused your rules.
+
+Pocketpilot. Rules you write in a sentence, limits you sign, and Reactive Network keeps them running. It is built with Foundry and Next.js, a Vultr hosted model writes the rules, and it is meant to become a pack inside Pocket Node, my phone agent platform. The code and every transaction hash are on GitHub.

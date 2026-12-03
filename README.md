@@ -72,6 +72,10 @@ To run the same test against the deployed app, set `E2E_BASE_URL=https://pocketp
 
 To deploy your own copy: fund the deployer with Base Sepolia ETH and Lasna lREACT, then run `tools/deploy.sh`. It precomputes the vault and reactor addresses so each contract trusts the other, and checks every deployment against its prediction.
 
+## Demo video
+
+The narrated demo (2 minutes 21 seconds) was recorded against the live app with the scripts in `demo/`: the voice-over comes from `demo/pitch.txt`, and `demo/record.mjs` drives the real app with a funded demo wallet and reads each transaction in the side panel back from the chain.
+
 ## Honest limits
 
 - Testnet only, unaudited. The demo token is open to mint and has no value.
